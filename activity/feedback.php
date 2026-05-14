@@ -58,7 +58,11 @@ class MobileActivityFeedback extends MobileActivity {
     private function generate_md5($feedback, $quizjson) {
         $md5postfix = "";
         foreach ($this->configarray as $key => $value) {
-            $md5postfix .= $key[0].((string) $value);
+            if (is_array($value)) {
+                $md5postfix .= $key[0] . json_encode($value);
+            } else {
+                $md5postfix .= $key[0] . ((string) $value);
+            }
         }
         $contents = json_encode($quizjson);
         $this->md5 = md5( $feedback->intro . remove_ids_from_json($contents) . $md5postfix);
@@ -264,7 +268,11 @@ class MobileActivityFeedback extends MobileActivity {
             $quizjson['props']['password'] = $this->password;
         }
 
-        $this->content = json_encode($quizjson);
+        $this->content = str_replace(']]>', ']]]]><![CDATA[>', json_encode($quizjson));
+
+        // Add logging
+        error_log('[OppiaMobileExport][feedback.php] Generated JSON: ' . $this->content);
+        
     }
 
     public function get_xml($mod, $counter, &$node, &$xmldoc, $activity) {

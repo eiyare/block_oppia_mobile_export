@@ -72,6 +72,12 @@ $mods = $modinfo->get_cms();
 
 $serverconnection = $DB->get_record(OPPIA_SERVER_TABLE, array('id' => $server));
 
+if ($course_status == 'draft') {
+    $isdraft = "true";
+} else {
+    $isdraft = "false";
+}
+
 add_or_update_oppiaconfig($id, 'is_draft', $isdraft);
 add_publishing_log($serverconnection->url, $USER->id, $id, "api_publish_start", "API publish process started");
 
@@ -118,12 +124,6 @@ if ($server == "default") {
 
 if (substr($serverconnection->url, -strlen('/')) !== '/') {
     $serverconnection->url .= '/';
-}
-
-if ($course_status == 'draft') {
-    $isdraft = "true";
-} else {
-    $isdraft = "false";
 }
 
 $filepath = $dataroot.OPPIA_OUTPUT_DIR.$USER->id."/".$file;

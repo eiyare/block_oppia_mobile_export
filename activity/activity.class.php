@@ -70,6 +70,7 @@ abstract class MobileActivity {
         $thumbnail = extract_image_file($content, $this->componentname, $filearea,
                                         0, $context->id, $this->courseroot, $moduleid);
 
+	echo "Module extraction: " . $moduleid;
         if ($thumbnail) {
             $this->save_resized_thumbnail($thumbnail, $moduleid, false);
         }
@@ -88,6 +89,7 @@ abstract class MobileActivity {
             $CFG->block_oppia_mobile_export_thumb_width,
             true,
             $this->serverid);
+
 
         $this->thumbnailimage = $thumbnail;
         $imageresized = resize_oppia_image($this->courseroot . "/". $this->thumbnailimage,

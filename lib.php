@@ -93,14 +93,23 @@ function remove_oppiaconfig_if_exists($modid, $name, $servid="default") {
 
 function get_oppiaconfig($modid, $name, $default, $usenonservervalue, $servid="default") {
     global $DB;
-    $record = $DB->get_record_select(OPPIA_CONFIG_TABLE, "modid=$modid and `name`='$name' and serverid='$servid'");
-    if ($record) {
+    #$records = $DB->get_records_select(OPPIA_CONFIG_TABLE, "modid=$modid and `name`='$name' and serverid='$servid'");
+
+    if (!$modid) {
+	return ("No module ID found");
+    }
+    $records = $DB->get_records_select(OPPIA_CONFIG_TABLE, "modid=$modid and name='$name' and serverid='$servid'");
+
+    if ($records) {
+        // Use the first record found (reset returns the first element of the array)
+        $record = reset($records);
         return $record->value;
     } else {
         if ($usenonservervalue) {
             // Try if there is a non-server value saved.
-            $record = $DB->get_record(OPPIA_CONFIG_TABLE, array('modid' => $modid, 'name' => $name));
-            if ($record) {
+            $records = $DB->get_records(OPPIA_CONFIG_TABLE, array('modid' => $modid, 'name' => $name));
+            if ($records) {
+                $record = reset($records);
                 return $record->value;
             }
         }
@@ -154,7 +163,12 @@ function get_section_title($section) {
 
 function extract_langs($content, $asjson, $striptags, $stripbasictags) {
     global $MOBILELANGS, $CURRENTLANG, $DEFAULTLANG;
-    preg_match_all(REGEX_LANGS, $content, $langstmp, PREG_OFFSET_CAPTURE);
+    /*Ei - added check to ensure $content is set.
+    	preg_match_all(REGEX_LANGS, $content, $langstmp, PREG_OFFSET_CAPTURE);
+     */
+    if ($content) {
+	    preg_match_all(REGEX_LANGS, $content, $langstmp, PREG_OFFSET_CAPTURE);
+    }
     $templangs = array();
     if (isset($langstmp['langs']) && count($langstmp['langs']) > 0) {
         for ($i = 0; $i < count($langstmp['langs']); $i++) {
@@ -431,9 +445,13 @@ function resize_oppia_image_crop($image, $imagenewname, $imagewidth, $imageheigh
     $origw = $size[0];
     $origh = $size[1];
     $ratiosrc = $origw / $origh;
-
-    $ratiotarget = $imagewidth / $imageheight;
-
+	
+    //ei 
+    //echo "$imagewidth  and $imageheight";
+	
+    // $ratiotarget = $imagewidth / $imageheight;
+    $ratiotarget = (float)$imagewidth / (float)$imageheight;
+    	
     $imagenew = imagecreatetruecolor($imagewidth, $imageheight);
 
     if (!$transparent) {
@@ -564,8 +582,10 @@ function create_dom_element_from_template($doc, $templatename, $params) {
     global $OUTPUT;
 
     $elemhtml = $OUTPUT->render_from_template($templatename, $params);
+    libxml_use_internal_errors(true);
     $dom = new DOMDocument();
     $dom->loadHTML($elemhtml, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
     return $doc->importNode($dom->documentElement, true);
 }
 

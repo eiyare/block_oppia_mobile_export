@@ -48,7 +48,7 @@ class MobileActivityPage extends MobileActivity {
                                         0, $context->id, $this->courseroot, $cm->id);
 
         // Get the image from the intro section.
-        $this->extract_thumbnail_from_intro($page->intro, $cm->id);
+	$this->extract_thumbnail_from_intro($page->intro, $cm->id);
 
         $langs = extract_langs($content, false, false, false);
         if (is_array($langs) && count($langs) > 0) {
@@ -247,8 +247,9 @@ class MobileActivityPage extends MobileActivity {
         global $CFG;
 
         $contentstoparse = '<div>'.$content.'</div>'; // We add a fake root element to avoid problems with libxml.
-        $contentstoparse = mb_convert_encoding($contentstoparse, 'HTML-ENTITIES', 'UTF-8');
-        $contentstoparse = utf8_decode($contentstoparse);
+        // $contentstoparse = mb_convert_encoding($contentstoparse, 'HTML-ENTITIES', 'UTF-8');
+        $contentstoparse = htmlspecialchars_decode(iconv('UTF-8', 'ISO-8859-1//IGNORE', htmlentities($contentstoparse, ENT_COMPAT, 'UTF-8')), ENT_QUOTES);
+        // $contentstoparse = utf8_decode($contentstoparse);
 
         $html = new DOMDocument('1.0', 'utf-8');
         libxml_use_internal_errors(true);
